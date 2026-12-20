@@ -21,6 +21,23 @@ public class PlayerMochiState {
     public static final int MAX_DODGE_CHARGES = 3;
     public static final int DODGE_RECHARGE_DURATION = 160; // 8s / charge
 
+        public static final int POSE_NONE = 0;
+    public static final int POSE_M1_RIGHT = 1;
+    public static final int POSE_M1_LEFT = 2;
+    public static final int POSE_M1_BOTH = 3;
+    public static final int POSE_Z_CHARGE = 4;
+    public static final int POSE_X_SLAM = 5;
+    public static final int POSE_C_SPIN = 6;
+    public static final int POSE_V_CAST = 7;
+
+    public int activePose = POSE_NONE;
+    public int poseTicks = 0;
+
+    public void setPose(int pose, int ticks) {
+        this.activePose = pose;
+        this.poseTicks = ticks;
+    }
+
     public boolean hasFruit = false;
 
     // Cooldowns (ticks)
@@ -105,5 +122,7 @@ public class PlayerMochiState {
         m1Cooldown = 0;
         dodgeCharges = MAX_DODGE_CHARGES;
         dodgeRechargeTicks = 0;
+        activePose = POSE_NONE;
+        poseTicks = 0;
     }
 }

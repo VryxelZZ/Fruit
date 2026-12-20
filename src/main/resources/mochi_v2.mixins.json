@@ -8,6 +8,7 @@
   ],
   "client": [
     "client.PlayerEntityRendererMixin",
+    "client.MochiPlayerPoseMixin",
     "client.CameraMixin",
     "client.MinecraftClientMixin"
   ],

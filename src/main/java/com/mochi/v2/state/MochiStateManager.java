@@ -72,6 +72,10 @@ public final class MochiStateManager {
             if (state.cdV > 0) state.cdV--;
             if (state.cdF > 0) state.cdF--;
             if (state.m1Cooldown > 0) state.m1Cooldown--;
+            if (state.poseTicks > 0) {
+                state.poseTicks--;
+                if (state.poseTicks == 0) state.activePose = PlayerMochiState.POSE_NONE;
+            }
 
             if (state.m1ComboResetTicks > 0) {
                 state.m1ComboResetTicks--;
@@ -116,7 +120,8 @@ public final class MochiStateManager {
                 s.isGrabLocked(),
                 s.isInvulnerable(),
                 s.isTrueStunned(),
-                s.wheelSpinAngle
+                s.wheelSpinAngle,
+                s.activePose
         );
         MochiNetworking.sendStateAround(player, payload);
     }

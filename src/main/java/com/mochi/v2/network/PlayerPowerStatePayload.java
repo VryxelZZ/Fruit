@@ -3,11 +3,10 @@ package com.mochi.v2.network;
 import com.mochi.v2.MochiV2Mod;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.network.packet.CustomPayload;
 
 /**
- * Gói tin Server -> Client đồng bộ toàn bộ trạng thái Mochi V2 của người chơi để vẽ HUD & Mixin.
+ * Gói tin Server -> Client đồng bộ toàn bộ trạng thái Mochi V2 của người chơi để vẽ HUD, Pose Animation & Mixin.
  */
 public record PlayerPowerStatePayload(
         int playerEntityId,
@@ -24,7 +23,8 @@ public record PlayerPowerStatePayload(
         boolean grabLocked,
         boolean invulnerable,
         boolean trueStunned,
-        float wheelSpinAngle
+        float wheelSpinAngle,
+        int activePose
 ) implements CustomPayload {
     public static final CustomPayload.Id<PlayerPowerStatePayload> ID =
             new CustomPayload.Id<>(MochiV2Mod.id("player_power_state"));
@@ -48,6 +48,7 @@ public record PlayerPowerStatePayload(
         buf.writeBoolean(invulnerable);
         buf.writeBoolean(trueStunned);
         buf.writeFloat(wheelSpinAngle);
+        buf.writeVarInt(activePose);
     }
 
     private static PlayerPowerStatePayload read(RegistryByteBuf buf) {
@@ -66,7 +67,8 @@ public record PlayerPowerStatePayload(
                 buf.readBoolean(),
                 buf.readBoolean(),
                 buf.readBoolean(),
-                buf.readFloat()
+                buf.readFloat(),
+                buf.readVarInt()
         );
     }
 

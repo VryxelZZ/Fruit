@@ -91,8 +91,9 @@ public final class MochiSkillHandler {
         // Tick [Z] tụ lực
         if (state.chargingZ) {
             state.chargeTicksZ = Math.min(state.chargeTicksZ + 1, PlayerMochiState.MAX_CHARGE_Z);
-            if (state.chargeTicksZ % 2 == 0) {
-                Vec3d handPos = getRightHandWorldPos(player, 0.75);
+            state.setPose(PlayerMochiState.POSE_Z_CHARGE, 4);
+            if (state.chargeTicksZ % 2 == 0 || state.chargeTicksZ == 1) {
+                Vec3d handPos = getRightHandWorldPos(player, 1.35);
                 world.spawnParticles(ParticleTypes.CLOUD, handPos.x, handPos.y, handPos.z, 4, 0.3, 0.3, 0.3, -0.04);
                 world.spawnParticles(ParticleTypes.FLAME, handPos.x, handPos.y, handPos.z, 3, 0.22, 0.22, 0.22, 0.02);
                 world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, handPos.x, handPos.y, handPos.z, 2, 0.25, 0.25, 0.25, 0.06);
@@ -154,13 +155,12 @@ public final class MochiSkillHandler {
         Vec3d targetCenter = eye.add(look.multiply(reach));
 
         if (step == 0 || step == 1) {
-            player.swingHand(step == 0 ? Hand.MAIN_HAND : Hand.OFF_HAND, true);
+            state.setPose(step == 0 ? PlayerMochiState.POSE_M1_RIGHT : PlayerMochiState.POSE_M1_LEFT, 10);
             double side = (step == 0) ? 1.55 : -1.55;
             Vec3d donutOrigin = eye.add(right.multiply(side)).add(0, -0.1, 0).add(look.multiply(0.9));
             spawnM1Punch(world, player, donutOrigin, targetCenter, step == 0 ? 1.0f : -1.0f, 6.0f, 0.55);
         } else {
-            player.swingHand(Hand.MAIN_HAND, true);
-            player.swingHand(Hand.OFF_HAND, true);
+            state.setPose(PlayerMochiState.POSE_M1_BOTH, 14);
             // Finisher: 2 vòng donut 2 bên phóng chéo hội tụ tại tâm ngắm
             Vec3d rightOrigin = eye.add(right.multiply(1.95)).add(0, 0.25, 0).add(look.multiply(0.8));
             Vec3d leftOrigin = eye.add(right.multiply(-1.95)).add(0, 0.25, 0).add(look.multiply(0.8));
@@ -227,6 +227,7 @@ public final class MochiSkillHandler {
         if (state.cdZ > 0 || state.chargingZ || state.fActive || state.cPhase > 0) return;
         state.chargingZ = true;
         state.chargeTicksZ = 0;
+        state.setPose(PlayerMochiState.POSE_Z_CHARGE, 30);
         player.getEntityWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BLOCK_SLIME_BLOCK_PLACE, SoundCategory.PLAYERS, 0.8f, 0.65f);
     }
@@ -320,7 +321,7 @@ public final class MochiSkillHandler {
         if (flat.lengthSquared() < 0.001) flat = new Vec3d(0, 0, 1);
 
         state.cdX = PlayerMochiState.MAX_CD_X;
-        player.swingHand(Hand.MAIN_HAND, true);
+        state.setPose(PlayerMochiState.POSE_X_SLAM, 22);
         state.xActiveTicks = 30;
         state.xDir = flat;
         state.xCenter = player.getEntityPos().add(flat.multiply(6.5));
@@ -491,7 +492,7 @@ public final class MochiSkillHandler {
                 lockCasterAndTarget(player, world, state, orbitPos, 4);
                 player.setYaw((float) Math.toDegrees(angle) - 90f);
 
-                if (state.cTicks % 4 == 0) player.swingHand(Hand.MAIN_HAND, true);
+                state.setPose(PlayerMochiState.POSE_C_SPIN, 6);
                 if (state.cTicks % 2 == 0) {
                     world.spawnParticles(ParticleTypes.CLOUD, orbitPos.x, orbitPos.y, orbitPos.z, 4, 0.25, 0.25, 0.25, 0.04);
                     world.spawnParticles(new DustParticleEffect(GOLD_DUST, 1.6f),
@@ -657,9 +658,7 @@ public final class MochiSkillHandler {
         // [V] đứng vững điều khiển mái vòm (chỉ [C] và [F] tự lướt tới)
         player.setVelocity(player.getVelocity().x * 0.25, player.getVelocity().y, player.getVelocity().z * 0.25);
         player.velocityDirty = true;
-        if (t % 6 == 0) {
-            player.swingHand((t % 12 == 0) ? Hand.MAIN_HAND : Hand.OFF_HAND, true);
-        }
+        state.setPose(PlayerMochiState.POSE_V_CAST, 6);
 
         // Điều hướng vùng tâm mượt theo tâm ngắm (hoặc khóa dính mục tiêu đang trúng)
         Vec3d aimCenter = raycastAimGround(player, world, 20.0);

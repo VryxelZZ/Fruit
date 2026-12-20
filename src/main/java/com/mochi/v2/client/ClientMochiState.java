@@ -24,6 +24,7 @@ public final class ClientMochiState {
         public boolean grabLocked;
         public boolean invulnerable;
         public boolean trueStunned;
+        public int activePose;
     }
 
     public static final class ActiveVfx {
@@ -44,7 +45,7 @@ public final class ClientMochiState {
 
     public static PlayerPowerStatePayload localState = new PlayerPowerStatePayload(
             -1, false, 0, 90, 0, 140, 0, 220, 0, 340, 0, 30,
-            0, 24, 0, 80, 3, 3, 0, false, false, false, false, 0f
+            0, 24, 0, 80, 3, 3, 0, false, false, false, false, 0f, 0
     );
 
     public static final Map<Integer, RemoteState> REMOTE_STATES = new ConcurrentHashMap<>();
@@ -70,6 +71,7 @@ public final class ClientMochiState {
         rs.grabLocked = payload.grabLocked();
         rs.invulnerable = payload.invulnerable();
         rs.trueStunned = payload.trueStunned();
+        rs.activePose = payload.activePose();
     }
 
     public static void onVfxPayload(VfxEventPayload payload) {
@@ -106,6 +108,11 @@ public final class ClientMochiState {
     public static boolean isWheelTransformed(int entityId) {
         RemoteState rs = REMOTE_STATES.get(entityId);
         return rs != null && rs.wheelTransformed;
+    }
+
+    public static int getActivePose(int entityId) {
+        RemoteState rs = REMOTE_STATES.get(entityId);
+        return rs != null ? rs.activePose : 0;
     }
 
     public static float getWheelSpinAngle(int entityId, float tickDelta) {
