@@ -2,7 +2,7 @@ package com.mochi.v2.mixin.client;
 
 import com.mochi.v2.client.ClientMochiState;
 import com.mochi.v2.client.render.SpikyDonutWheelMesh;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.EntityRendererFactory;
@@ -42,7 +42,7 @@ public abstract class PlayerEntityRendererMixin extends LivingEntityRenderer<Pla
         matrices.translate(0.0, 1.05, 0.0);
         matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-state.bodyYaw));
 
-        queue.submitCustom(matrices, RenderLayer.getDebugQuads(), (entry, vc) -> {
+        queue.submitCustom(matrices, RenderLayers.debugQuads(), (entry, vc) -> {
             MatrixStack local = new MatrixStack();
             local.peek().getPositionMatrix().set(entry.getPositionMatrix());
             local.peek().getNormalMatrix().set(entry.getNormalMatrix());

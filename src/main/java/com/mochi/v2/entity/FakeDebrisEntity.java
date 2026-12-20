@@ -118,7 +118,7 @@ public class FakeDebrisEntity extends Entity {
             }
         }
 
-        if (!this.getWorld().isClient() && ageTicks >= maxLife) {
+        if (!this.getEntityWorld().isClient() && ageTicks >= maxLife) {
             this.discard();
         }
     }

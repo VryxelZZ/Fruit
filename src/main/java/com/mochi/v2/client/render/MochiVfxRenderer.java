@@ -4,7 +4,7 @@ import com.mochi.v2.client.ClientMochiState;
 import com.mochi.v2.network.VfxEventPayload;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -29,7 +29,7 @@ public final class MochiVfxRenderer {
         VertexConsumerProvider consumers = ctx.consumers();
         if (consumers == null) return;
 
-        VertexConsumer vc = consumers.getBuffer(RenderLayer.getDebugQuads());
+        VertexConsumer vc = consumers.getBuffer(RenderLayers.debugQuads());
 
         for (ClientMochiState.ActiveVfx active : ClientMochiState.ACTIVE_VFX) {
             VfxEventPayload p = active.payload;

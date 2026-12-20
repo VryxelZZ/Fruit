@@ -85,7 +85,7 @@ public final class MochiSkillHandler {
     }
 
     public static void tickActiveSkills(ServerPlayerEntity player, PlayerMochiState state) {
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getEntityWorld();
 
         // Tick [Z] tụ lực
         if (state.chargingZ) {
@@ -131,7 +131,7 @@ public final class MochiSkillHandler {
     private static void performM1(ServerPlayerEntity player, PlayerMochiState state) {
         if (state.m1Cooldown > 0 || state.fActive || state.cPhase > 0) return;
 
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getEntityWorld();
         Vec3d look = player.getRotationVector().normalize();
         Vec3d right = look.crossProduct(new Vec3d(0, 1, 0)).normalize();
         if (right.lengthSquared() < 0.001) right = new Vec3d(1, 0, 0);
@@ -201,13 +201,13 @@ public final class MochiSkillHandler {
         if (state.cdZ > 0 || state.chargingZ || state.fActive || state.cPhase > 0) return;
         state.chargingZ = true;
         state.chargeTicksZ = 0;
-        player.getWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
+        player.getEntityWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.BLOCK_SLIME_BLOCK_PLACE, SoundCategory.PLAYERS, 0.8f, 0.65f);
     }
 
     private static void releaseZ(ServerPlayerEntity player, PlayerMochiState state) {
         if (!state.chargingZ) return;
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getEntityWorld();
         float power = Math.max(0.35f, state.chargeTicksZ / (float) PlayerMochiState.MAX_CHARGE_Z);
         state.chargingZ = false;
         state.chargeTicksZ = 0;
@@ -280,7 +280,7 @@ public final class MochiSkillHandler {
     // ==================== [X] PASTRY RIVER ====================
     private static void performX(ServerPlayerEntity player, PlayerMochiState state) {
         if (state.cdX > 0 || state.xActiveTicks > 0 || state.fActive || state.cPhase > 0) return;
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getEntityWorld();
         Vec3d look = player.getRotationVector();
         Vec3d flat = new Vec3d(look.x, 0, look.z).normalize();
         if (flat.lengthSquared() < 0.001) flat = new Vec3d(0, 0, 1);
@@ -341,7 +341,7 @@ public final class MochiSkillHandler {
     // ==================== [C] PIERCING CLOTHESLINE (5 PHA) ====================
     private static void startC(ServerPlayerEntity player, PlayerMochiState state) {
         if (state.cdC > 0 || state.cPhase > 0 || state.fActive) return;
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getEntityWorld();
         Vec3d look = player.getRotationVector();
         Vec3d flat = new Vec3d(look.x, 0, look.z).normalize();
         if (flat.lengthSquared() < 0.001) flat = new Vec3d(0, 0, 1);
@@ -559,7 +559,7 @@ public final class MochiSkillHandler {
     // ==================== [V] DOUGH FIST FUSILLADE (16 HIT) ====================
     private static void startV(ServerPlayerEntity player, PlayerMochiState state) {
         if (state.cdV > 0 || state.vActiveTicks > 0 || state.fActive || state.cPhase > 0) return;
-        ServerWorld world = (ServerWorld) player.getWorld();
+        ServerWorld world = player.getEntityWorld();
 
         state.cdV = PlayerMochiState.MAX_CD_V;
         state.holdingV = true;
@@ -685,7 +685,7 @@ public final class MochiSkillHandler {
             if (state.cdF > 0 || state.cPhase > 0) return;
             state.fActive = true;
             state.cdF = PlayerMochiState.MAX_CD_F;
-            ServerWorld world = (ServerWorld) player.getWorld();
+            ServerWorld world = player.getEntityWorld();
             world.spawnParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.25, player.getZ(),
                     16, 0.65, 0.15, 0.65, 0.08);
             world.playSound(null, player.getX(), player.getY(), player.getZ(),
