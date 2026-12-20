@@ -190,7 +190,7 @@ public final class MochiSkillHandler {
             if (distanceToSegment(e.getEntityPos().add(0, e.getHeight() * 0.5, 0), origin, origin.add(dir.multiply(dist))) < 1.85) {
                 e.damage(world, player.getDamageSources().playerAttack(player), dmg);
                 e.addVelocity(dir.x * knockback, 0.22 * knockback, dir.z * knockback);
-                e.velocityModified = true;
+                e.velocityDirty = true;
                 world.spawnParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + 0.9, e.getZ(), 8, 0.3, 0.3, 0.3, 0.08);
             }
         }
@@ -272,7 +272,7 @@ public final class MochiSkillHandler {
             e.setOnFireFor(3);
             Vec3d kb = e.getEntityPos().subtract(impact).normalize().add(0, 0.48, 0).multiply(1.3 + power * 0.7);
             e.addVelocity(kb.x, kb.y, kb.z);
-            e.velocityModified = true;
+            e.velocityDirty = true;
         }
         spawnFakeDebrisBurst(world, impact, 8, 0.65f, 0.9f);
     }
@@ -332,7 +332,7 @@ public final class MochiSkillHandler {
                     Box.of(state.xCenter, 9.5, 6.0, 9.5), ent -> ent != player && ent.isAlive())) {
                 e.damage(world, player.getDamageSources().playerAttack(player), 12.5f);
                 e.setVelocity(e.getVelocity().x * 0.2, 1.08, e.getVelocity().z * 0.2);
-                e.velocityModified = true;
+                e.velocityDirty = true;
             }
             spawnFakeDebrisBurst(world, state.xCenter, 10, 0.7f, 0.85f);
         }
@@ -370,7 +370,7 @@ public final class MochiSkillHandler {
                 Vec3d flat = new Vec3d(look.x, 0, look.z).normalize();
                 if (flat.lengthSquared() > 0.001) state.cDashDir = flat;
                 player.setVelocity(state.cDashDir.x * 1.48, Math.min(player.getVelocity().y, 0.0), state.cDashDir.z * 1.48);
-                player.velocityModified = true;
+                player.velocityDirty = true;
                 world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.35, player.getZ(),
                         5, 0.4, 0.25, 0.4, 0.05);
                 world.spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 0.6, player.getZ(),
@@ -471,7 +471,7 @@ public final class MochiSkillHandler {
             case 5 -> {
                 // Pha 5 (3.2s - 4.2s | 20 ticks): Giữ khóa ngắn sau cú nện rồi gỡ I-frame + thả mục tiêu
                 player.setVelocity(0, 0, 0);
-                player.velocityModified = true;
+                player.velocityDirty = true;
                 if (state.cTicks >= 20) {
                     Entity target = (state.cTargetUuid != null) ? world.getEntity(state.cTargetUuid) : null;
                     if (target instanceof ServerPlayerEntity tp) {
@@ -494,13 +494,13 @@ public final class MochiSkillHandler {
                                             PlayerMochiState state, Vec3d targetPos, int stunRefresh) {
         // Caster đứng làm trục, bị khóa di chuyển & miễn sát thương (I-frame)
         player.setVelocity(0, 0, 0);
-        player.velocityModified = true;
+        player.velocityDirty = true;
         player.requestTeleport(state.cPivotPos.x, state.cPivotPos.y, state.cPivotPos.z);
 
         Entity target = (state.cTargetUuid != null) ? world.getEntity(state.cTargetUuid) : null;
         if (target instanceof LivingEntity tl && tl.isAlive()) {
             tl.setVelocity(0, 0, 0);
-            tl.velocityModified = true;
+            tl.velocityDirty = true;
             tl.requestTeleport(targetPos.x, targetPos.y, targetPos.z);
             tl.fallDistance = 0f;
             if (tl instanceof ServerPlayerEntity tp) {
@@ -524,7 +524,7 @@ public final class MochiSkillHandler {
         if (target instanceof LivingEntity tl && tl.isAlive()) {
             tl.damage(world, player.getDamageSources().playerAttack(player), 22.0f);
             tl.addVelocity(0, 0.45, 0);
-            tl.velocityModified = true;
+            tl.velocityDirty = true;
         }
         // Sát thương lan quanh điểm nện
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class,
@@ -533,7 +533,7 @@ public final class MochiSkillHandler {
                 e.damage(world, player.getDamageSources().playerAttack(player), 12.0f);
                 Vec3d out = e.getEntityPos().subtract(slamSpot).normalize().add(0, 0.5, 0).multiply(1.1);
                 e.addVelocity(out.x, out.y, out.z);
-                e.velocityModified = true;
+                e.velocityDirty = true;
             }
         }
 
@@ -578,7 +578,7 @@ public final class MochiSkillHandler {
 
         // Khóa nhẹ Caster đứng giơ tay điều khiển
         player.setVelocity(player.getVelocity().x * 0.25, player.getVelocity().y, player.getVelocity().z * 0.25);
-        player.velocityModified = true;
+        player.velocityDirty = true;
 
         // Điều hướng vùng tâm mượt theo tâm ngắm (hoặc khóa dính mục tiêu đang trúng)
         Vec3d aimCenter = raycastAimGround(player, world, 20.0);
@@ -675,7 +675,7 @@ public final class MochiSkillHandler {
                 e.setVelocity(pull.x, 0.05, pull.z);
                 e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 12, 6, false, false));
             }
-            e.velocityModified = true;
+            e.velocityDirty = true;
         }
     }
 
@@ -747,7 +747,7 @@ public final class MochiSkillHandler {
         }
 
         player.setVelocity(flat.x * speed, vy, flat.z * speed);
-        player.velocityModified = true;
+        player.velocityDirty = true;
 
         // Cán qua mob/người chơi gây sát thương nhẹ liên tục và hất đẩy sang hai bên
         if (player.age % 5 == 0) {
@@ -756,7 +756,7 @@ public final class MochiSkillHandler {
                 e.damage(world, player.getDamageSources().playerAttack(player), 3.0f);
                 Vec3d side = e.getEntityPos().subtract(player.getEntityPos()).normalize().add(0, 0.25, 0).multiply(0.85);
                 e.addVelocity(side.x, side.y, side.z);
-                e.velocityModified = true;
+                e.velocityDirty = true;
             }
         }
     }

@@ -54,7 +54,7 @@ public final class MochiStateManager {
                 if (state.forcedTargetPos != null) {
                     player.requestTeleport(state.forcedTargetPos.x, state.forcedTargetPos.y, state.forcedTargetPos.z);
                     player.setVelocity(0, 0, 0);
-                    player.velocityModified = true;
+                    player.velocityDirty = true;
                 }
                 if (state.trueStunTicks == 0) {
                     state.forcedTargetPos = null;
