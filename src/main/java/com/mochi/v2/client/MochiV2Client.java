@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -90,6 +91,25 @@ public class MochiV2Client implements ClientModInitializer {
             if (downF && !prevF) sendAction(SkillActionPayload.ACTION_F, true);
             else if (!downF && prevF) sendAction(SkillActionPayload.ACTION_F, false);
             prevF = downF;
+
+            // Tự lướt tới mượt phía Client theo hướng chuột (không cần giữ WASD) cho [F], [C] Pha 1, và [V]
+            if (!ClientMochiState.localState.grabLocked() && !ClientMochiState.localState.trueStunned()) {
+                Vec3d look = client.player.getRotationVector();
+                Vec3d flat = new Vec3d(look.x, 0, look.z);
+                if (flat.lengthSquared() > 0.001) {
+                    flat = flat.normalize();
+                    if (ClientMochiState.localState.wheelTransformed()) {
+                        double spd = downF ? 0.88 : 1.50; // F lăn xe, C pha 1 lao cực nhanh
+                        double vy = client.player.isOnGround() ? 0.02 : client.player.getVelocity().y;
+                        client.player.setVelocity(flat.x * spd, vy, flat.z * spd);
+                    } else if (ClientMochiState.localState.chargeTicksV() > 0
+                            && ClientMochiState.localState.chargeTicksV() <= 78) {
+                        double spd = (ClientMochiState.localState.chargeTicksV() <= 12) ? 0.58 : 0.42;
+                        double vy = client.player.isOnGround() ? 0.02 : Math.max(client.player.getVelocity().y, -0.12);
+                        client.player.setVelocity(flat.x * spd, vy, flat.z * spd);
+                    }
+                }
+            }
         });
     }
 

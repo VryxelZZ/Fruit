@@ -364,12 +364,13 @@ public final class MochiSkillHandler {
 
         switch (state.cPhase) {
             case 1 -> {
-                // Pha 1 (0.0s - 0.6s | 12 ticks): Bánh xe donut gai lao tốc độ cao
+                // Pha 1 (0.0s - 0.9s | 18 ticks): Bánh xe donut gai TỰ LƯỚT TỚI theo hướng tâm ngắm (không cần bấm WASD)
                 state.wheelSpinAngle += 0.95f;
                 Vec3d look = player.getRotationVector();
                 Vec3d flat = new Vec3d(look.x, 0, look.z).normalize();
                 if (flat.lengthSquared() > 0.001) state.cDashDir = flat;
-                player.setVelocity(state.cDashDir.x * 1.48, Math.min(player.getVelocity().y, 0.0), state.cDashDir.z * 1.48);
+                double vyC = player.isOnGround() ? 0.02 : Math.max(player.getVelocity().y, -0.15);
+                player.setVelocity(state.cDashDir.x * 1.55, vyC, state.cDashDir.z * 1.55);
                 player.velocityDirty = true;
                 world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.35, player.getZ(),
                         5, 0.4, 0.25, 0.4, 0.05);
@@ -395,7 +396,7 @@ public final class MochiSkillHandler {
                     world.playSound(null, target.getX(), target.getY(), target.getZ(),
                             SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1.3f, 0.8f);
                     sendCameraShake(world, target.getEntityPos(), 24, 0.45f, 6);
-                } else if (state.cTicks >= 12) {
+                } else if (state.cTicks >= 18) {
                     // Trượt -> giải biến hình & kết thúc chiêu
                     state.cPhase = 0;
                     state.cTicks = 0;
@@ -576,9 +577,18 @@ public final class MochiSkillHandler {
         int t = state.vActiveTicks;
         state.vActiveTicks++;
 
-        // Khóa nhẹ Caster đứng giơ tay điều khiển
-        player.setVelocity(player.getVelocity().x * 0.25, player.getVelocity().y, player.getVelocity().z * 0.25);
-        player.velocityDirty = true;
+        // Tự lướt tới mượt theo hướng tâm ngắm chuột trong khi tung chiêu [V] (không cần bấm WASD)
+        if (t <= 78) {
+            Vec3d vLook = player.getRotationVector();
+            Vec3d vFlat = new Vec3d(vLook.x, 0, vLook.z);
+            if (vFlat.lengthSquared() > 0.001) {
+                vFlat = vFlat.normalize();
+                double vSpeed = (t <= 12) ? 0.58 : 0.42;
+                double vyV = player.isOnGround() ? 0.02 : Math.max(player.getVelocity().y, -0.12);
+                player.setVelocity(vFlat.x * vSpeed, vyV, vFlat.z * vSpeed);
+                player.velocityDirty = true;
+            }
+        }
 
         // Điều hướng vùng tâm mượt theo tâm ngắm (hoặc khóa dính mục tiêu đang trúng)
         Vec3d aimCenter = raycastAimGround(player, world, 20.0);
