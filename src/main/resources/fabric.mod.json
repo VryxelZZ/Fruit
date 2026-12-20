@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "mochi_v2",
+  "version": "${version}",
+  "name": "Mochi V2 (Awakened Dough Fruit)",
+  "description": "Awakened Dough Fruit (Trái Mochi V2) inspired by Blox Fruits for Minecraft 1.21.11 Fabric. Hybrid Vanilla + Procedural 3D Mesh VFX, M1/Z/X/C/V/F skills, Elemental Reflex passive, HUD, and Fake Debris physics.",
+  "authors": [
+    "Mochi V2 Dev"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.mochi.v2.MochiV2Mod"
+    ],
+    "client": [
+      "com.mochi.v2.client.MochiV2Client"
+    ]
+  },
+  "mixins": [
+    "mochi_v2.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

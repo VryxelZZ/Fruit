@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "package": "com.mochi.v2.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityDamageMixin",
+    "PlayerEntityMixin"
+  ],
+  "client": [
+    "client.PlayerEntityRendererMixin",
+    "client.CameraMixin",
+    "client.MinecraftClientMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
