@@ -22,6 +22,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
@@ -92,7 +93,14 @@ public final class MochiSkillHandler {
             state.chargeTicksZ = Math.min(state.chargeTicksZ + 1, PlayerMochiState.MAX_CHARGE_Z);
             if (state.chargeTicksZ % 2 == 0) {
                 Vec3d handPos = getRightHandWorldPos(player, 0.75);
-                world.spawnParticles(ParticleTypes.CLOUD, handPos.x, handPos.y, handPos.z, 2, 0.25, 0.25, 0.25, -0.04);
+                world.spawnParticles(ParticleTypes.CLOUD, handPos.x, handPos.y, handPos.z, 4, 0.3, 0.3, 0.3, -0.04);
+                world.spawnParticles(ParticleTypes.FLAME, handPos.x, handPos.y, handPos.z, 3, 0.22, 0.22, 0.22, 0.02);
+                world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, handPos.x, handPos.y, handPos.z, 2, 0.25, 0.25, 0.25, 0.06);
+                BlockState zGround = world.getBlockState(BlockPos.ofFloored(player.getX(), player.getY() - 0.5, player.getZ()));
+                if (!zGround.isAir()) {
+                    world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, zGround),
+                            player.getX(), player.getY() + 0.15, player.getZ(), 5, 0.7, 0.15, 0.7, 0.08);
+                }
                 MochiNetworking.sendVfxAround(world, handPos, 48, new VfxEventPayload(
                         VfxEventPayload.VFX_Z_CHARGE_ORB,
                         handPos.x, handPos.y, handPos.z,
@@ -146,10 +154,13 @@ public final class MochiSkillHandler {
         Vec3d targetCenter = eye.add(look.multiply(reach));
 
         if (step == 0 || step == 1) {
+            player.swingHand(step == 0 ? Hand.MAIN_HAND : Hand.OFF_HAND, true);
             double side = (step == 0) ? 1.55 : -1.55;
             Vec3d donutOrigin = eye.add(right.multiply(side)).add(0, -0.1, 0).add(look.multiply(0.9));
             spawnM1Punch(world, player, donutOrigin, targetCenter, step == 0 ? 1.0f : -1.0f, 6.0f, 0.55);
         } else {
+            player.swingHand(Hand.MAIN_HAND, true);
+            player.swingHand(Hand.OFF_HAND, true);
             // Finisher: 2 vòng donut 2 bên phóng chéo hội tụ tại tâm ngắm
             Vec3d rightOrigin = eye.add(right.multiply(1.95)).add(0, 0.25, 0).add(look.multiply(0.8));
             Vec3d leftOrigin = eye.add(right.multiply(-1.95)).add(0, 0.25, 0).add(look.multiply(0.8));
@@ -163,9 +174,18 @@ public final class MochiSkillHandler {
             ));
         }
 
-        // Vũng bột trắng rơi dưới chân
-        world.spawnParticles(new DustParticleEffect(WHITE_DUST, 1.5f),
-                player.getX(), player.getY() + 0.1, player.getZ(), 10, 0.8, 0.05, 0.8, 0.02);
+        // Vũng bột trắng + hạt địa hình thật bắn tung dưới chân
+        world.spawnParticles(new DustParticleEffect(WHITE_DUST, 1.8f),
+                player.getX(), player.getY() + 0.12, player.getZ(), 14, 0.9, 0.08, 0.9, 0.04);
+        BlockState m1Ground = world.getBlockState(BlockPos.ofFloored(player.getX(), player.getY() - 0.5, player.getZ()));
+        if (!m1Ground.isAir()) {
+            world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, m1Ground),
+                    player.getX(), player.getY() + 0.12, player.getZ(), 10, 0.75, 0.15, 0.75, 0.08);
+        }
+        if (step == 2) {
+            world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, targetCenter.x, targetCenter.y + 0.1, targetCenter.z, 8, 1.0, 0.4, 1.0, 0.05);
+            spawnFakeDebrisBurst(world, targetCenter, 5, 0.45f, 0.7f);
+        }
     }
 
     private static void spawnM1Punch(ServerWorld world, ServerPlayerEntity player,
@@ -191,7 +211,13 @@ public final class MochiSkillHandler {
                 e.damage(world, player.getDamageSources().playerAttack(player), dmg);
                 e.addVelocity(dir.x * knockback, 0.22 * knockback, dir.z * knockback);
                 e.velocityDirty = true;
-                world.spawnParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + 0.9, e.getZ(), 8, 0.3, 0.3, 0.3, 0.08);
+                world.spawnParticles(ParticleTypes.CLOUD, e.getX(), e.getY() + 0.9, e.getZ(), 12, 0.4, 0.4, 0.4, 0.1);
+                world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, e.getX(), e.getY() + 0.9, e.getZ(), 10, 0.35, 0.35, 0.35, 0.16);
+                BlockState hitGround = world.getBlockState(BlockPos.ofFloored(e.getX(), e.getY() - 0.5, e.getZ()));
+                if (!hitGround.isAir()) {
+                    world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, hitGround),
+                            e.getX(), e.getY() + 0.2, e.getZ(), 10, 0.45, 0.25, 0.45, 0.12);
+                }
             }
         }
     }
@@ -212,6 +238,7 @@ public final class MochiSkillHandler {
         state.chargingZ = false;
         state.chargeTicksZ = 0;
         state.cdZ = PlayerMochiState.MAX_CD_Z;
+        player.swingHand(Hand.MAIN_HAND, true);
 
         Vec3d start = player.getEyePos();
         Vec3d dir = player.getRotationVector().normalize();
@@ -274,7 +301,14 @@ public final class MochiSkillHandler {
             e.addVelocity(kb.x, kb.y, kb.z);
             e.velocityDirty = true;
         }
-        spawnFakeDebrisBurst(world, impact, 8, 0.65f, 0.9f);
+        world.spawnParticles(ParticleTypes.LARGE_SMOKE, impact.x, impact.y + 0.8, impact.z, 20, 1.4, 1.2, 1.4, 0.07);
+        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, impact.x, impact.y + 0.4, impact.z, 26, 1.6, 0.9, 1.6, 0.22);
+        BlockState zImpactGround = world.getBlockState(BlockPos.ofFloored(impact.x, impact.y - 0.5, impact.z));
+        if (!zImpactGround.isAir()) {
+            world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, zImpactGround),
+                    impact.x, impact.y + 0.25, impact.z, 28, 1.8, 0.7, 1.8, 0.2);
+        }
+        spawnFakeDebrisBurst(world, impact, 14, 0.65f, 1.05f);
     }
 
     // ==================== [X] PASTRY RIVER ====================
@@ -286,6 +320,7 @@ public final class MochiSkillHandler {
         if (flat.lengthSquared() < 0.001) flat = new Vec3d(0, 0, 1);
 
         state.cdX = PlayerMochiState.MAX_CD_X;
+        player.swingHand(Hand.MAIN_HAND, true);
         state.xActiveTicks = 30;
         state.xDir = flat;
         state.xCenter = player.getEntityPos().add(flat.multiply(6.5));
@@ -299,7 +334,15 @@ public final class MochiSkillHandler {
         world.playSound(null, state.xCenter.x, state.xCenter.y, state.xCenter.z,
                 SoundEvents.BLOCK_HONEY_BLOCK_SLIDE, SoundCategory.PLAYERS, 1.3f, 0.65f);
         world.spawnParticles(ParticleTypes.CLOUD, state.xCenter.x, state.xCenter.y + 0.4, state.xCenter.z,
-                36, 3.0, 0.6, 3.0, 0.08);
+                48, 3.4, 0.7, 3.4, 0.09);
+        world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, state.xCenter.x, state.xCenter.y + 0.35, state.xCenter.z,
+                16, 2.8, 0.45, 2.8, 0.05);
+        BlockState xGround1 = world.getBlockState(BlockPos.ofFloored(state.xCenter.x, state.xCenter.y - 0.5, state.xCenter.z));
+        if (!xGround1.isAir()) {
+            world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, xGround1),
+                    state.xCenter.x, state.xCenter.y + 0.2, state.xCenter.z, 32, 3.2, 0.35, 3.2, 0.14);
+        }
+        spawnFakeDebrisBurst(world, state.xCenter, 6, 0.55f, 0.8f);
 
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class,
                 Box.of(state.xCenter, 9.5, 4.5, 9.5), ent -> ent != player && ent.isAlive())) {
@@ -334,7 +377,16 @@ public final class MochiSkillHandler {
                 e.setVelocity(e.getVelocity().x * 0.2, 1.08, e.getVelocity().z * 0.2);
                 e.velocityDirty = true;
             }
-            spawnFakeDebrisBurst(world, state.xCenter, 10, 0.7f, 0.85f);
+            world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, state.xCenter.x, state.xCenter.y + 1.2, state.xCenter.z,
+                    24, 2.6, 1.4, 2.6, 0.2);
+            world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, state.xCenter.x, state.xCenter.y + 0.8, state.xCenter.z,
+                    18, 2.4, 1.2, 2.4, 0.08);
+            BlockState xGround2 = world.getBlockState(BlockPos.ofFloored(state.xCenter.x, state.xCenter.y - 0.5, state.xCenter.z));
+            if (!xGround2.isAir()) {
+                world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, xGround2),
+                        state.xCenter.x, state.xCenter.y + 0.3, state.xCenter.z, 38, 3.0, 1.1, 3.0, 0.22);
+            }
+            spawnFakeDebrisBurst(world, state.xCenter, 16, 0.7f, 1.1f);
         }
     }
 
@@ -376,6 +428,13 @@ public final class MochiSkillHandler {
                         5, 0.4, 0.25, 0.4, 0.05);
                 world.spawnParticles(ParticleTypes.SWEEP_ATTACK, player.getX(), player.getY() + 0.6, player.getZ(),
                         1, 0.2, 0.2, 0.2, 0);
+                world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.25, player.getZ(),
+                        3, 0.4, 0.2, 0.4, 0.05);
+                BlockState cGround1 = world.getBlockState(BlockPos.ofFloored(player.getX(), player.getY() - 0.5, player.getZ()));
+                if (!cGround1.isAir()) {
+                    world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, cGround1),
+                            player.getX(), player.getY() + 0.15, player.getZ(), 10, 0.5, 0.2, 0.5, 0.1);
+                }
 
                 // Tìm mục tiêu đầu tiên va chạm
                 List<LivingEntity> hits = world.getEntitiesByClass(LivingEntity.class,
@@ -432,13 +491,23 @@ public final class MochiSkillHandler {
                 lockCasterAndTarget(player, world, state, orbitPos, 4);
                 player.setYaw((float) Math.toDegrees(angle) - 90f);
 
+                if (state.cTicks % 4 == 0) player.swingHand(Hand.MAIN_HAND, true);
                 if (state.cTicks % 2 == 0) {
                     world.spawnParticles(ParticleTypes.CLOUD, orbitPos.x, orbitPos.y, orbitPos.z, 4, 0.25, 0.25, 0.25, 0.04);
-                    world.spawnParticles(new DustParticleEffect(GOLD_DUST, 1.4f),
+                    world.spawnParticles(new DustParticleEffect(GOLD_DUST, 1.6f),
                             state.cPivotPos.x + Math.cos(angle) * (radius * 0.85),
                             state.cPivotPos.y + 0.3,
                             state.cPivotPos.z + Math.sin(angle) * (radius * 0.85),
-                            3, 0.2, 0.1, 0.2, 0.03);
+                            4, 0.25, 0.15, 0.25, 0.04);
+                    BlockState cSwirlGround = world.getBlockState(BlockPos.ofFloored(state.cPivotPos.x, state.cPivotPos.y - 0.5, state.cPivotPos.z));
+                    if (!cSwirlGround.isAir()) {
+                        world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, cSwirlGround),
+                                state.cPivotPos.x + Math.cos(angle) * (radius * 0.7),
+                                state.cPivotPos.y + 0.2,
+                                state.cPivotPos.z + Math.sin(angle) * (radius * 0.7),
+                                6, 0.4, 0.2, 0.4, 0.1);
+                    }
+                    world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, orbitPos.x, orbitPos.y, orbitPos.z, 3, 0.3, 0.3, 0.3, 0.12);
                     world.playSound(null, orbitPos.x, orbitPos.y, orbitPos.z,
                             SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.6f, 1.0f + progress * 0.85f);
                 }
@@ -553,8 +622,16 @@ public final class MochiSkillHandler {
         world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, slamSpot.x, slamSpot.y + 0.2, slamSpot.z, 2, 0.5, 0.2, 0.5, 0);
         world.spawnParticles(ParticleTypes.CLOUD, slamSpot.x, slamSpot.y + 0.3, slamSpot.z, 45, 3.2, 0.4, 3.2, 0.18);
 
-        // 22 khối đá/đất 3D giả (FakeDebrisEntity) đúng texture BlockState mặt đất
-        spawnFakeDebrisBurst(world, slamSpot, 22, 1.05f, 1.25f);
+        world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, slamSpot.x, slamSpot.y + 0.5, slamSpot.z, 26, 2.8, 0.8, 2.8, 0.08);
+        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, slamSpot.x, slamSpot.y + 0.6, slamSpot.z, 38, 2.8, 1.1, 2.8, 0.28);
+        world.spawnParticles(ParticleTypes.FLAME, slamSpot.x, slamSpot.y + 0.4, slamSpot.z, 24, 2.4, 0.6, 2.4, 0.14);
+        BlockState cSlamGround = world.getBlockState(BlockPos.ofFloored(slamSpot.x, slamSpot.y - 0.5, slamSpot.z));
+        if (!cSlamGround.isAir()) {
+            world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, cSlamGround),
+                    slamSpot.x, slamSpot.y + 0.3, slamSpot.z, 48, 3.4, 0.8, 3.4, 0.24);
+        }
+        // 28 khối đá/đất 3D giả (FakeDebrisEntity) đúng texture BlockState mặt đất
+        spawnFakeDebrisBurst(world, slamSpot, 28, 1.0f, 1.35f);
     }
 
     // ==================== [V] DOUGH FIST FUSILLADE (16 HIT) ====================
@@ -577,17 +654,11 @@ public final class MochiSkillHandler {
         int t = state.vActiveTicks;
         state.vActiveTicks++;
 
-        // Tự lướt tới mượt theo hướng tâm ngắm chuột trong khi tung chiêu [V] (không cần bấm WASD)
-        if (t <= 78) {
-            Vec3d vLook = player.getRotationVector();
-            Vec3d vFlat = new Vec3d(vLook.x, 0, vLook.z);
-            if (vFlat.lengthSquared() > 0.001) {
-                vFlat = vFlat.normalize();
-                double vSpeed = (t <= 12) ? 0.58 : 0.42;
-                double vyV = player.isOnGround() ? 0.02 : Math.max(player.getVelocity().y, -0.12);
-                player.setVelocity(vFlat.x * vSpeed, vyV, vFlat.z * vSpeed);
-                player.velocityDirty = true;
-            }
+        // [V] đứng vững điều khiển mái vòm (chỉ [C] và [F] tự lướt tới)
+        player.setVelocity(player.getVelocity().x * 0.25, player.getVelocity().y, player.getVelocity().z * 0.25);
+        player.velocityDirty = true;
+        if (t % 6 == 0) {
+            player.swingHand((t % 12 == 0) ? Hand.MAIN_HAND : Hand.OFF_HAND, true);
         }
 
         // Điều hướng vùng tâm mượt theo tâm ngắm (hoặc khóa dính mục tiêu đang trúng)
@@ -668,8 +739,16 @@ public final class MochiSkillHandler {
         world.playSound(null, state.vCenter.x, state.vCenter.y, state.vCenter.z,
                 SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, finisher ? 1.5f : 0.65f,
                 finisher ? 0.6f : 1.25f + (state.vHitsDone % 3) * 0.1f);
-        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, target.x, target.y, target.z, 10, 1.2, 0.4, 1.2, 0.18);
-        world.spawnParticles(ParticleTypes.CLOUD, target.x, target.y, target.z, 12, 1.5, 0.3, 1.5, 0.08);
+        world.spawnParticles(ParticleTypes.ELECTRIC_SPARK, target.x, target.y, target.z, finisher ? 36 : 16, 1.5, 0.6, 1.5, 0.22);
+        world.spawnParticles(ParticleTypes.CLOUD, target.x, target.y, target.z, finisher ? 38 : 18, 1.8, 0.45, 1.8, 0.11);
+        world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, target.x, target.y + 0.2, target.z, finisher ? 22 : 7, 1.4, 0.4, 1.4, 0.06);
+        world.spawnParticles(ParticleTypes.FLAME, target.x, target.y + 0.15, target.z, finisher ? 20 : 6, 1.1, 0.35, 1.1, 0.09);
+        BlockState vGround = world.getBlockState(BlockPos.ofFloored(state.vCenter.x, state.vCenter.y - 0.5, state.vCenter.z));
+        if (!vGround.isAir()) {
+            world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, vGround),
+                    target.x, target.y + 0.1, target.z, finisher ? 42 : 16, 1.6, 0.5, 1.6, 0.18);
+        }
+        spawnFakeDebrisBurst(world, state.vCenter, finisher ? 10 : 2, 0.45f, finisher ? 1.1f : 0.72f);
 
         for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class,
                 Box.of(state.vCenter, 9.0, 6.0, 9.0), ent -> ent != player && ent.isAlive())) {
@@ -725,33 +804,56 @@ public final class MochiSkillHandler {
         boolean onWater = fluidBelow.isIn(FluidTags.WATER) || fluidAtFeet.isIn(FluidTags.WATER);
 
         double vy = player.getVelocity().y;
-        if (onWater) {
-            vy = fluidAtFeet.isIn(FluidTags.WATER) ? 0.18 : 0.0;
-            world.spawnParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.15, player.getZ(), 10, 0.65, 0.1, 0.65, 0.12);
-            world.spawnParticles(ParticleTypes.BUBBLE_POP, player.getX(), player.getY() + 0.1, player.getZ(), 6, 0.55, 0.1, 0.55, 0.05);
+        // Bám tường leo thẳng lên khi bánh xe chạm tường
+        if (player.horizontalCollision) {
+            vy = 0.44;
+            player.fallDistance = 0f;
+            world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.4, player.getZ(),
+                    10, 0.45, 0.35, 0.45, 0.08);
+            world.spawnParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.25, player.getZ(),
+                    6, 0.35, 0.25, 0.35, 0.05);
             if (player.age % 2 == 0) {
-                MochiNetworking.sendVfxAround(world, player.getEntityPos(), 48, new VfxEventPayload(
+                MochiNetworking.sendVfxAround(world, player.getEntityPos(), 56, new VfxEventPayload(
+                        VfxEventPayload.VFX_F_GROUND_DRIFT,
+                        player.getX(), player.getY() + 0.25, player.getZ(),
+                        flat.x, 0, flat.z, 1.85f, 12, player.getId(), -1
+                ));
+            }
+        } else if (onWater) {
+            vy = fluidAtFeet.isIn(FluidTags.WATER) ? 0.22 : 0.0;
+            world.spawnParticles(ParticleTypes.SPLASH, player.getX(), player.getY() + 0.15, player.getZ(), 18, 0.85, 0.15, 0.85, 0.16);
+            world.spawnParticles(ParticleTypes.BUBBLE_POP, player.getX(), player.getY() + 0.1, player.getZ(), 10, 0.7, 0.12, 0.7, 0.07);
+            world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.25, player.getZ(), 8, 0.6, 0.15, 0.6, 0.06);
+            if (player.age % 2 == 0) {
+                MochiNetworking.sendVfxAround(world, player.getEntityPos(), 56, new VfxEventPayload(
                         VfxEventPayload.VFX_F_WATER_WAKE,
                         player.getX(), player.getY() + 0.08, player.getZ(),
-                        flat.x, 0, flat.z, 1.8f, 12, player.getId(), -1
+                        flat.x, 0, flat.z, 2.4f, 14, player.getId(), -1
                 ));
             }
         } else if (player.isOnGround()) {
             BlockState below = world.getBlockState(feetPos);
+            // Nhiều khói bụi dày bay tung hai bên khi bánh xe lăn
+            world.spawnParticles(ParticleTypes.CLOUD, player.getX(), player.getY() + 0.2, player.getZ(),
+                    10, 0.65, 0.22, 0.65, 0.09);
+            world.spawnParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, player.getX(), player.getY() + 0.25, player.getZ(),
+                    4, 0.45, 0.2, 0.45, 0.05);
+            world.spawnParticles(ParticleTypes.FLAME, player.getX(), player.getY() + 0.18, player.getZ(),
+                    5, 0.45, 0.12, 0.45, 0.04);
             if (!below.isAir()) {
                 world.spawnParticles(new BlockStateParticleEffect(ParticleTypes.BLOCK, below),
-                        player.getX(), player.getY() + 0.1, player.getZ(), 6, 0.4, 0.15, 0.4, 0.06);
-                if (player.age % 5 == 0) {
-                    Vec3d side = flat.crossProduct(new Vec3d(0, 1, 0)).multiply(world.random.nextBoolean() ? 0.25 : -0.25);
-                    world.spawnEntity(new FakeDebrisEntity(world, player.getX(), player.getY() + 0.1, player.getZ(),
-                            below, side.add(0, 0.28, 0), 0.35f, 22, 16f));
+                        player.getX(), player.getY() + 0.15, player.getZ(), 12, 0.55, 0.2, 0.55, 0.1);
+                if (player.age % 3 == 0) {
+                    Vec3d side = flat.crossProduct(new Vec3d(0, 1, 0)).multiply(world.random.nextBoolean() ? 0.35 : -0.35);
+                    world.spawnEntity(new FakeDebrisEntity(world, player.getX(), player.getY() + 0.15, player.getZ(),
+                            below, side.add(0, 0.34, 0), 0.42f, 24, 18f));
                 }
             }
-            if (player.age % 3 == 0) {
-                MochiNetworking.sendVfxAround(world, player.getEntityPos(), 48, new VfxEventPayload(
+            if (player.age % 2 == 0) {
+                MochiNetworking.sendVfxAround(world, player.getEntityPos(), 56, new VfxEventPayload(
                         VfxEventPayload.VFX_F_GROUND_DRIFT,
-                        player.getX(), player.getY() + 0.2, player.getZ(),
-                        flat.x, 0, flat.z, 1.3f, 8, player.getId(), -1
+                        player.getX(), player.getY() + 0.25, player.getZ(),
+                        flat.x, 0, flat.z, 1.75f, 12, player.getId(), -1
                 ));
             }
         }

@@ -234,12 +234,18 @@ public final class MochiVfxRenderer {
                 0.65f, 0.08f, 0f, foam);
     }
 
-    /** Vệt gió tốc độ hình lưỡi liềm trên mặt đất cho chiêu [F]. */
+    /** Vệt gió & sóng khói tốc độ nhiều lớp trên mặt đất/vách tường cho chiêu [F]. */
     private static void renderGroundDrift(VertexConsumer vc, MatrixStack matrices, VfxEventPayload p, float t, int alpha) {
         float yaw = (float) Math.atan2(p.tx(), p.tz());
         matrices.multiply(RotationAxis.POSITIVE_Y.rotation(yaw));
+        float r = p.scale() * (0.65f + t * 0.85f);
+        int white = ProceduralMeshHelper.shadeColor(0xFFFFFF, 1.0f, (int) (alpha * 0.85f));
+        int gold = ProceduralMeshHelper.shadeColor(0xFFE066, 1.0f, (int) (alpha * 0.6f));
+        int fade = 0x00FFFFFF;
+        ProceduralMeshHelper.flatRingXZ(vc, matrices.peek(), r * 0.45f, r * 1.15f, 0.08f, white, fade, 20);
+        ProceduralMeshHelper.flatRingXZ(vc, matrices.peek(), r * 0.25f, r * 0.85f, 0.16f, gold, fade, 16);
         matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90f));
-        OrganicTorusMesh.render(vc, matrices.peek(), 0.9f + t * 0.6f, 0.14f, 16, 6, (int) (alpha * 0.6f));
+        OrganicTorusMesh.render(vc, matrices.peek(), r * 0.72f, 0.18f, 16, 8, (int) (alpha * 0.72f));
     }
 
     /** Lớp chớp bột mochi trắng biến dạng khi Elemental Reflex tự né đòn. */
